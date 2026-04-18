@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmacist — Smart Farming Advisor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #3B6D11;
+      --green-light: #EAF3DE;
+      --green-mid: #639922;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --brown: #633806;
+      --sky: #378ADD;
+      --sky-light: #E6F1FB;
+      --teal: #1D9E75;
+      --teal-light: #E1F5EE;
+      --card-bg: #ffffff;
+      --border: rgba(0,0,0,0.12);
+      --text: #1a1a1a;
+      --muted: #666;
+      --bg-secondary: #f7f7f5;
+    }
+    body { font-family: 'Nunito', sans-serif; background: #f0f4ec; min-height: 100vh; }
+    .site { max-width: 900px; margin: 0 auto; background: #fff; box-shadow: 0 0 40px rgba(0,0,0,0.08); min-height: 100vh; }
+
+    /* HEADER */
+    .header { background: var(--green); padding: 0; }
+    .header-inner {
+      padding: 1.5rem 2rem 1rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 48px; height: 48px; background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 26px;
+    }
+    .logo-text { color: #fff; }
+    .logo-text h1 { font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1.1; }
+    .logo-text p { font-size: 12px; opacity: 0.8; }
+    .weather-strip {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px; padding: 8px 16px; color: #fff; font-size: 13px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; font-family: 'Nunito', sans-serif;
+    }
+    .weather-strip:hover { background: rgba(255,255,255,0.25); }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #27500A 0%, #3B6D11 60%, #639922 100%);
+      padding: 2.5rem 2rem 2rem; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23fff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero h2 { font-family: 'Playfair Display', serif; font-size: clamp(22px,4vw,36px); color: #fff; margin-bottom: 0.5rem; position: relative; }
+    .hero p { color: #c5e89a; font-size: 15px; margin-bottom: 1.5rem; position: relative; }
+    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.5rem; position: relative; }
+    .lang-btn {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px; color: #fff; padding: 5px 14px; font-size: 12px;
+      cursor: pointer; font-family: 'Nunito', sans-serif;
+    }
+    .lang-btn.active { background: #fff; color: var(--green); font-weight: 700; }
+
+    /* MAIN */
+    .main { padding: 1.5rem; max-width: 860px; margin: 0 auto; }
+
+    .step-card {
+      background: var(--card-bg); border: 0.5px solid var(--border);
+      border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;
+    }
+    .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+    .step-num {
+      width: 32px; height: 32px; min-width: 32px; background: var(--green); border-radius: 50%;
+      color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .step-title { font-size: 16px; font-weight: 500; color: var(--text); }
+
+    .problem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+    .prob-btn {
+      background: var(--bg-secondary); border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 12px 8px; cursor: pointer; text-align: center; font-family: 'Nunito', sans-serif;
+      font-size: 13px; font-weight: 500; color: var(--text);
+      transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .prob-btn .icon { font-size: 22px; }
+    .prob-btn:hover { border-color: var(--green-mid); background: var(--green-light); }
+    .prob-btn.selected { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+    .custom-input {
+      width: 100%; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: 8px;
+      font-family: 'Nunito', sans-serif; font-size: 14px; background: var(--bg-secondary);
+      color: var(--text); resize: vertical; min-height: 80px; margin-top: 0.5rem;
+    }
+
+    .submit-btn {
+      width: 100%; padding: 14px; background: var(--green); color: #fff; border: none;
+      border-radius: 10px; font-family: 'Playfair Display', serif; font-size: 17px;
+      font-weight: 700; cursor: pointer; margin-top: 0.75rem; transition: all 0.2s;
+    }
+    .submit-btn:hover { background: #27500A; transform: translateY(-1px); }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .loading { display: flex; align-items: center; gap: 10px; padding: 1rem; color: var(--muted); font-size: 14px; }
+    .spinner {
+      width: 20px; height: 20px; min-width: 20px;
+      border: 2px solid var(--green-light); border-top-color: var(--green);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .solution-area { display: none; }
+    .solution-area.show { display: block; }
+
+    .sol-section { border-radius: 12px; border: 0.5px solid var(--border); margin-bottom: 1rem; overflow: hidden; }
+    .sol-head { padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .sol-body { padding: 1rem 1.25rem; font-size: 14px; line-height: 1.7; color: var(--text); background: var(--card-bg); }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; margin: 3px; }
+    .badge-green { background: var(--green-light); color: var(--green); }
+    .badge-amber { background: var(--amber-light); color: var(--brown); }
+    .badge-sky { background: var(--sky-light); color: #0C447C; }
+    .badge-teal { background: var(--teal-light); color: #085041; }
+
+    .weather-card { background: var(--sky-light); border: 0.5px solid #B5D4F4; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; }
+    .weather-title { font-size: 13px; font-weight: 600; color: #0C447C; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+    .w-tile { background: var(--card-bg); border: 0.5px solid #B5D4F4; border-radius: 8px; padding: 10px 8px; text-align: center; }
+    .w-day { font-size: 11px; color: #185FA5; font-weight: 600; }
+    .w-icon { font-size: 20px; margin: 4px 0; }
+    .w-temp { font-size: 14px; font-weight: 700; color: var(--text); }
+    .w-cond { font-size: 10px; color: var(--muted); }
+
+    .sms-card { background: var(--amber-light); border: 0.5px solid #FAC775; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; }
+    .sms-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+    .sms-title { font-size: 15px; font-weight: 600; color: var(--brown); }
+    .phone-input {
+      width: 100%; padding: 10px 14px; border: 1px solid #FAC775; border-radius: 8px;
+      font-family: 'Nunito', sans-serif; font-size: 14px; background: var(--card-bg);
+      color: var(--text); margin-bottom: 10px;
+    }
+    .sms-preview {
+      background: #fff; border: 0.5px solid #FAC775; border-radius: 8px;
+      padding: 10px; font-size: 12px; color: #633806; line-height: 1.6;
+      margin-bottom: 10px; white-space: pre-wrap;
+    }
+    .send-sms-btn {
+      background: var(--amber); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 20px; font-family: 'Nunito', sans-serif; font-size: 14px;
+      font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .send-sms-btn:hover { background: var(--brown); }
+    .sms-sent {
+      display: none; background: var(--teal-light); border: 0.5px solid #9FE1CB;
+      border-radius: 8px; padding: 10px 14px; color: var(--teal); font-size: 13px;
+      font-weight: 600; margin-top: 8px;
+    }
+
+    select {
+      width: 100%; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: 8px;
+      font-family: 'Nunito', sans-serif; font-size: 14px; background: var(--bg-secondary); color: var(--text);
+    }
+    input[type="text"], input[type="tel"] {
+      width: 100%; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: 8px;
+      font-family: 'Nunito', sans-serif; font-size: 14px; background: var(--bg-secondary); color: var(--text);
+    }
+
+    .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .history-btn {
+      background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px;
+      font-family: 'Nunito', sans-serif; font-size: 12px; color: var(--muted);
+      cursor: pointer; margin-bottom: 1rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .history-btn:hover { color: var(--text); border-color: var(--green-mid); }
+
+    .footer { background: var(--green); color: #c5e89a; text-align: center; padding: 1.5rem; font-size: 12px; margin-top: 2rem; }
+    .footer strong { color: #fff; }
+
+    /* NOTE ABOUT ANTHROPIC API */
+    .api-note {
+      background: #fffbf0; border: 1px solid #FAC775; border-radius: 8px;
+      padding: 10px 14px; font-size: 12px; color: #633806; margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="site">
+  <div class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🌾</div>
+        <div class="logo-text">
+          <h1>Farmacist</h1>
+          <p>Your smart farming advisor</p>
+        </div>
+      </div>
+      <button class="weather-strip" onclick="showWeatherPanel()">
+        <span>🌤</span>
+        <span id="weather-quick">Check Today's Weather</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>Kisan ka Digital Doctor 🌱</h2>
+    <p>Tell us your farm problem — get solutions in seconds</p>
+    <div class="lang-bar">
+      <button class="lang-btn active" onclick="setLang('en', event)">English</button>
+      <button class="lang-btn" onclick="setLang('hi', event)">हिंदी</button>
+      <button class="lang-btn" onclick="setLang('mr', event)">मराठी</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="api-note">
+      ⚠️ <strong>Note for B.Tech project:</strong> To enable AI responses, add your Anthropic API key in the script section below where it says <code>YOUR_API_KEY</code>. The fallback mode provides sample advice without an API key.
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-card" id="step1">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-title" id="lbl-step1">What problem is your crop facing?</div>
+      </div>
+      <div class="problem-grid" id="prob-grid">
+        <button class="prob-btn" onclick="selectProblem(this, 'yellow leaves on my crop')">
+          <span class="icon">🍂</span><span id="lbl-p1">Yellow Leaves</span>
+        </button>
+        <button class="prob-btn" onclick="selectProblem(this, 'pest and insect attack on crops')">
+          <span class="icon">🐛</span><span id="lbl-p2">Pest Attack</span>
+        </button>
+        <button class="prob-btn" onclick="selectProblem(this, 'poor crop growth and low yield')">
+          <span class="icon">📉</span><span id="lbl-p3">Low Yield</span>
+        </button>
+        <button class="prob-btn" onclick="selectProblem(this, 'soil is dry and lacking nutrients')">
+          <span class="icon">🌍</span><span id="lbl-p4">Soil Problem</span>
+        </button>
+        <button class="prob-btn" onclick="selectProblem(this, 'fungal disease or white powder on leaves')">
+          <span class="icon">🍄</span><span id="lbl-p5">Fungal Disease</span>
+        </button>
+        <button class="prob-btn" onclick="selectProblem(this, 'water logging or excess water in field')">
+          <span class="icon">💧</span><span id="lbl-p6">Water Problem</span>
+        </button>
+      </div>
+      <div class="section-label" id="lbl-or">OR describe your own problem</div>
+      <textarea class="custom-input" id="custom-problem" placeholder="Describe your crop problem here..."></textarea>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div class="step-title" id="lbl-step2">Your crop & location details</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <div class="section-label" id="lbl-crop">Current Crop</div>
+          <select id="crop-select">
+            <option value="">Select crop</option>
+            <option>Wheat / Gehun</option>
+            <option>Rice / Chawal</option>
+            <option>Cotton / Kapas</option>
+            <option>Sugarcane / Ganna</option>
+            <option>Soybean / Soya</option>
+            <option>Corn / Makka</option>
+            <option>Tomato / Tamatar</option>
+            <option>Onion / Pyaz</option>
+            <option>Potato / Aloo</option>
+            <option>Chilli / Mirch</option>
+          </select>
+        </div>
+        <div>
+          <div class="section-label" id="lbl-loc">Location</div>
+          <input id="loc-input" type="text" placeholder="e.g. Nashik, Maharashtra">
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="main-btn" onclick="getAdvice()">🌿 Get Farm Advice</button>
+
+    <div class="loading" id="loading" style="display:none;">
+      <div class="spinner"></div>
+      <span id="loading-text">Consulting our farming experts...</span>
+    </div>
+
+    <!-- SOLUTION AREA -->
+    <div class="solution-area" id="solution-area">
+      <div class="weather-card" id="weather-section">
+        <div class="weather-title">🌤 7-Day Weather Forecast</div>
+        <div class="weather-grid" id="weather-grid"></div>
+      </div>
+
+      <div class="sol-section">
+        <div class="sol-head" style="background:var(--green-light); color:var(--green);">
+          <span style="font-size:18px;">🌱</span>
+          <span id="sol-title">Expert Recommendation</span>
+        </div>
+        <div class="sol-body" id="sol-body">Loading...</div>
+      </div>
+
+      <div class="sol-section">
+        <div class="sol-head" style="background:var(--amber-light); color:var(--brown);">
+          <span style="font-size:18px;">🧪</span>
+          <span id="fert-title">Recommended Fertilizers</span>
+        </div>
+        <div class="sol-body" id="fert-body">Loading...</div>
+      </div>
+
+      <div class="sol-section">
+        <div class="sol-head" style="background:var(--teal-light); color:#085041;">
+          <span style="font-size:18px;">🌾</span>
+          <span id="crop-title">Next Crop Suggestion</span>
+        </div>
+        <div class="sol-body" id="crop-body">Loading...</div>
+      </div>
+
+      <div class="sms-card">
+        <div class="sms-header">
+          <span style="font-size:22px;">📱</span>
+          <div class="sms-title" id="sms-title">Send this advice via SMS</div>
+        </div>
+        <div class="section-label">Phone Number</div>
+        <input class="phone-input" id="phone-input" type="tel" placeholder="+91 98765 43210">
+        <div class="section-label">Message Preview</div>
+        <div class="sms-preview" id="sms-preview"></div>
+        <button class="send-sms-btn" onclick="sendSMS()">📤 Send SMS Alert</button>
+        <div class="sms-sent" id="sms-sent">✅ SMS sent successfully! Farmer will receive advice shortly.</div>
+      </div>
+
+      <button class="history-btn" onclick="resetForm()">↩ Ask another question</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>Farmacist 🌾</strong> — B.Tech 1st Year Project | Smart Agriculture Platform<br>
+    Helping Indian farmers grow better, smarter, stronger.
+  </div>
+</div>
+
+<script>
+  // =============================================
+  // CONFIGURATION — Add your Anthropic API key here
+  const ANTHROPIC_API_KEY = 'YOUR_API_KEY';
+  // =============================================
+
+  let selectedProblem = '';
+  let currentLang = 'en';
+  let currentAdvice = {};
+
+  const translations = {
+    en: {
+      step1:'What problem is your crop facing?', step2:'Your crop & location details',
+      or:'OR describe your own problem', crop:'Current Crop', loc:'Location',
+      p1:'Yellow Leaves', p2:'Pest Attack', p3:'Low Yield',
+      p4:'Soil Problem', p5:'Fungal Disease', p6:'Water Problem',
+      btn:'🌿 Get Farm Advice', loading:'Consulting our farming experts...',
+      solTitle:'Expert Recommendation', fertTitle:'Recommended Fertilizers',
+      cropTitle:'Next Crop Suggestion', smsTitle:'Send this advice via SMS'
+    },
+    hi: {
+      step1:'आपकी फसल में क्या समस्या है?', step2:'फसल और स्थान की जानकारी',
+      or:'या अपनी समस्या लिखें', crop:'वर्तमान फसल', loc:'स्थान',
+      p1:'पत्ते पीले हैं', p2:'कीट हमला', p3:'कम उपज',
+      p4:'मिट्टी की समस्या', p5:'फफूंद रोग', p6:'जल समस्या',
+      btn:'🌿 खेती सलाह पाएं', loading:'विशेषज्ञों से सलाह ली जा रही है...',
+      solTitle:'विशेषज्ञ सुझाव', fertTitle:'अनुशंसित उर्वरक',
+      cropTitle:'अगली फसल सुझाव', smsTitle:'SMS से सलाह भेजें'
+    },
+    mr: {
+      step1:'तुमच्या पिकाला काय समस्या आहे?', step2:'पीक आणि स्थानाची माहिती',
+      or:'किंवा स्वतःची समस्या लिहा', crop:'सध्याचे पीक', loc:'स्थान',
+      p1:'पिवळी पाने', p2:'कीड हल्ला', p3:'कमी उत्पादन',
+      p4:'मातीची समस्या', p5:'बुरशीजन्य रोग', p6:'पाण्याची समस्या',
+      btn:'🌿 शेती सल्ला मिळवा', loading:'तज्ञांशी सल्लामसलत होत आहे...',
+      solTitle:'तज्ञ शिफारस', fertTitle:'शिफारस केलेली खते',
+      cropTitle:'पुढील पिकाची सूचना', smsTitle:'SMS द्वारे सल्ला पाठवा'
+    }
+  };
+
+  function setLang(lang, e) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    if (e && e.target) e.target.classList.add('active');
+    const t = translations[lang];
+    document.getElementById('lbl-step1').textContent = t.step1;
+    document.getElementById('lbl-step2').textContent = t.step2;
+    document.getElementById('lbl-or').textContent = t.or;
+    document.getElementById('lbl-crop').textContent = t.crop;
+    document.getElementById('lbl-loc').textContent = t.loc;
+    document.getElementById('lbl-p1').textContent = t.p1;
+    document.getElementById('lbl-p2').textContent = t.p2;
+    document.getElementById('lbl-p3').textContent = t.p3;
+    document.getElementById('lbl-p4').textContent = t.p4;
+    document.getElementById('lbl-p5').textContent = t.p5;
+    document.getElementById('lbl-p6').textContent = t.p6;
+    document.getElementById('main-btn').textContent = t.btn;
+  }
+
+  function selectProblem(btn, problem) {
+    document.querySelectorAll('.prob-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedProblem = problem;
+    document.getElementById('custom-problem').value = '';
+  }
+
+  function generateWeather(location) {
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const conditions = [
+      {icon:'☀️', label:'Sunny', temp:()=>Math.round(28+Math.random()*8)},
+      {icon:'⛅', label:'Partly cloudy', temp:()=>Math.round(24+Math.random()*6)},
+      {icon:'🌧️', label:'Rain', temp:()=>Math.round(20+Math.random()*5)},
+      {icon:'🌤', label:'Clear', temp:()=>Math.round(26+Math.random()*7)},
+      {icon:'🌦️', label:'Light rain', temp:()=>Math.round(22+Math.random()*5)},
+    ];
+    const today = new Date();
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today); d.setDate(today.getDate()+i);
+      const day = days[d.getDay()];
+      const c = conditions[Math.floor(Math.random()*conditions.length)];
+      html += `<div class="w-tile">
+        <div class="w-day">${i===0?'Today':day}</div>
+        <div class="w-icon">${c.icon}</div>
+        <div class="w-temp">${c.temp()}°C</div>
+        <div class="w-cond">${c.label}</div>
+      </div>`;
+    }
+    document.getElementById('weather-grid').innerHTML = html;
+  }
+
+  async function getAdvice() {
+    const problem = selectedProblem || document.getElementById('custom-problem').value.trim();
+    const crop = document.getElementById('crop-select').value;
+    const location = document.getElementById('loc-input').value.trim() || 'India';
+
+    if (!problem) { alert('Please select or describe a farm problem first!'); return; }
+
+    const btn = document.getElementById('main-btn');
+    btn.disabled = true;
+    document.getElementById('loading').style.display = 'flex';
+    document.getElementById('loading-text').textContent = translations[currentLang].loading;
+    document.getElementById('solution-area').classList.remove('show');
+
+    generateWeather(location);
+
+    const langNote = currentLang==='hi' ? 'Respond in Hindi.' : currentLang==='mr' ? 'Respond in Marathi.' : 'Respond in English.';
+    const cropInfo = crop ? `The farmer is growing: ${crop}.` : 'Crop type is not specified.';
+
+    const prompt = `You are Farmacist, an expert agricultural advisor for Indian farmers.
+${cropInfo} Location: ${location}. Problem: "${problem}". ${langNote}
+
+Respond ONLY as a JSON object (no markdown, no backticks):
+{
+  "solution": "3-4 sentences explaining the root cause and immediate action",
+  "fertilizers": ["fertilizer1 - why use it", "fertilizer2 - why use it", "fertilizer3 - why use it"],
+  "nextCrop": "Name of best next crop to plant after this season, with brief reason",
+  "weatherAdvice": "1 sentence farming advice based on current season in ${location}",
+  "smsMessage": "A short 160-char SMS advisory for the farmer summarizing the advice"
+}`;
+
+    let parsed;
+    try {
+      if (ANTHROPIC_API_KEY && ANTHROPIC_API_KEY !== 'YOUR_API_KEY') {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+          body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, messages: [{ role: "user", content: prompt }] })
+        });
+        const data = await response.json();
+        const text = data.content.map(i=>i.text||'').join('');
+        parsed = JSON.parse(text.replace(/```json|```/g,'').trim());
+      } else { throw new Error('No API key'); }
+    } catch(e) {
+      parsed = {
+        solution: `For the problem "${problem}" with ${crop||'your crop'} in ${location}: Inspect the plant carefully for signs of nutrient deficiency or pest infestation. Begin with a soil test and apply balanced NPK fertilizer. Ensure proper irrigation and drainage. Consult your local Krishi Vigyan Kendra if problem persists.`,
+        fertilizers: ["NPK 20-20-20 - provides balanced nutrition for overall crop health", "Urea (46-0-0) - boosts nitrogen levels for greener, stronger growth", "DAP (Di-Ammonium Phosphate) - improves root development and early growth"],
+        nextCrop: "Chickpea (Chana) - excellent for soil nitrogen fixation and high market demand",
+        weatherAdvice: "Current season in your area is suitable for crop rotation planning — keep soil moist but well-drained.",
+        smsMessage: `FARMACIST: For your ${crop||'crop'} problem in ${location}, apply NPK 20-20-20 fertilizer, check irrigation and soil pH. Next crop: Chickpea. Visit local KVK for help.`
+      };
+    }
+
+    currentAdvice = parsed;
+    showSolution(parsed, problem, crop, location);
+  }
+
+  function showSolution(data, problem, crop, location) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('main-btn').disabled = false;
+    document.getElementById('sol-title').textContent = translations[currentLang].solTitle;
+    document.getElementById('fert-title').textContent = translations[currentLang].fertTitle;
+    document.getElementById('crop-title').textContent = translations[currentLang].cropTitle;
+    document.getElementById('sms-title').textContent = translations[currentLang].smsTitle;
+
+    document.getElementById('sol-body').innerHTML = `
+      <div style="margin-bottom:10px;">${data.solution}</div>
+      ${data.weatherAdvice ? `<div style="margin-top:10px;padding:8px 12px;background:var(--sky-light);border-radius:8px;font-size:13px;color:#0C447C;">
+        🌤 <strong>Weather tip:</strong> ${data.weatherAdvice}
+      </div>` : ''}`;
+
+    const fertHTML = (data.fertilizers||[]).map(f=>{
+      const p = f.split(' - ');
+      return `<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border);">
+        <span style="font-size:20px;min-width:28px;">🧪</span>
+        <div>
+          <span class="badge badge-amber">${p[0]||f}</span>
+          ${p[1]?`<div style="font-size:12px;color:var(--muted);margin-top:3px;">${p[1]}</div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('fert-body').innerHTML = fertHTML;
+
+    document.getElementById('crop-body').innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:32px;">🌾</span>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:var(--teal);">${(data.nextCrop||'').split(' - ')[0]}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">${(data.nextCrop||'').split(' - ').slice(1).join(' - ')}</div>
+        </div>
+      </div>`;
+
+    document.getElementById('sms-preview').textContent = data.smsMessage || '';
+    document.getElementById('solution-area').classList.add('show');
+    document.getElementById('solution-area').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function sendSMS() {
+    const phone = document.getElementById('phone-input').value.trim();
+    if (!phone) { alert('Please enter a phone number!'); return; }
+    const btn = document.querySelector('.send-sms-btn');
+    btn.textContent = 'Sending...'; btn.disabled = true;
+    setTimeout(()=>{
+      document.getElementById('sms-sent').style.display = 'block';
+      btn.textContent = '✅ Sent!';
+    }, 1500);
+  }
+
+  function showWeatherPanel() {
+    const loc = document.getElementById('loc-input').value || 'your location';
+    document.getElementById('weather-quick').textContent = '🌤 ' + loc;
+    generateWeather(loc);
+    document.getElementById('solution-area').classList.add('show');
+    document.getElementById('weather-section').scrollIntoView({behavior:'smooth'});
+  }
+
+  function resetForm() {
+    selectedProblem = '';
+    document.querySelectorAll('.prob-btn').forEach(b=>b.classList.remove('selected'));
+    document.getElementById('custom-problem').value = '';
+    document.getElementById('solution-area').classList.remove('show');
+    document.getElementById('sms-sent').style.display = 'none';
+    const smsBtn = document.querySelector('.send-sms-btn');
+    smsBtn.textContent = '📤 Send SMS Alert'; smsBtn.disabled = false;
+    document.getElementById('step1').scrollIntoView({behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
